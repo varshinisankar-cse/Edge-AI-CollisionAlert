@@ -1,0 +1,6 @@
+
+.env
+*.class
+backend/out/
+.idea/
+.vscode/
