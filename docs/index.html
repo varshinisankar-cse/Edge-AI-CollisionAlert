@@ -1,434 +1,251 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vehicle Collision Monitoring</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #0b1120;
-    color: #f1f5f9;
-    padding: 25px;
-}
-
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-header h1 { font-size: 25px; }
-
-header p {
-    color: #94a3b8;
-    margin-top: 7px;
-}
-
-.connection {
-    color: #fbbf24;
-    background: #292313;
-    padding: 10px 15px;
-    border-radius: 20px;
-    font-size: 13px;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-    margin-bottom: 22px;
-}
-
-.card, .panel {
-    background: #172033;
-    padding: 22px;
-    border-radius: 13px;
-    border: 1px solid #263248;
-}
-
-.card p {
-    color: #94a3b8;
-    font-size: 14px;
-}
-
-.card h2 {
-    font-size: 30px;
-    margin-top: 16px;
-}
-
-.unit {
-    font-size: 14px;
-    color: #94a3b8;
-}
-
-.content {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
-}
-
-.panel h3 { margin-bottom: 20px; }
-
-.status {
-    text-align: center;
-    padding: 35px 10px;
-    background: #202b40;
-    border-radius: 12px;
-}
-
-.status h2 {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.status p { color: #94a3b8; }
-
-.safe { color: #4ade80 !important; }
-.danger { color: #f87171 !important; }
-
-#chart {
-    width: 100%;
-    height: 190px;
-    background: #111a2b;
-    border-radius: 10px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-}
-
-th, td {
-    padding: 13px 10px;
-    text-align: left;
-    border-bottom: 1px solid #293449;
-    font-size: 13px;
-}
-
-th { color: #94a3b8; }
-
-.empty {
-    text-align: center;
-    color: #94a3b8;
-    padding: 25px;
-}
-
-footer {
-    color: #64748b;
-    text-align: center;
-    margin-top: 30px;
-    font-size: 12px;
-}
-
-@media(max-width: 850px) {
-    .cards { grid-template-columns: repeat(2, 1fr); }
-    .content { grid-template-columns: 1fr; }
-}
-
-@media(max-width: 480px) {
-    .cards { grid-template-columns: 1fr; }
-    header {
-        align-items: flex-start;
-        gap: 15px;
-        flex-direction: column;
-    }
-}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0b1120;color:#f1f5f9;padding:25px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+h1{font-size:25px} header p{color:#94a3b8;margin-top:7px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:8px;padding:11px 16px;font-weight:bold;cursor:pointer}
+#connect{background:#0284c7;color:white}#disconnect{background:#334155;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+.connection{color:#fbbf24;background:#292313;padding:10px 15px;border-radius:20px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.card,.panel{background:#172033;padding:22px;border-radius:13px;border:1px solid #263248}
+.card p{color:#94a3b8;font-size:14px}.card h2{font-size:30px;margin-top:16px;overflow-wrap:anywhere}
+.unit{font-size:14px;color:#94a3b8}
+.content{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.panel h3{margin-bottom:18px}
+.status{text-align:center;padding:35px 10px;background:#202b40;border-radius:12px}
+.status h2{font-size:27px;margin-bottom:10px}.status p{color:#94a3b8}
+.safe{color:#4ade80!important}.warning{color:#fbbf24!important}.danger{color:#f87171!important}
+#chart{width:100%;height:190px;background:#111a2b;border-radius:10px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #293449;font-size:13px}
+th{color:#94a3b8}.empty{text-align:center;color:#94a3b8;padding:25px}
+.note{color:#94a3b8;font-size:13px;margin-top:12px;line-height:1.5}
+footer{color:#64748b;text-align:center;margin-top:30px;font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
+@media(max-width:480px){body{padding:15px}.cards{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
-
 <body>
-
 <header>
-    <div>
-        <h1>Vehicle Collision Monitoring</h1>
-        <p>Edge-AI Vehicular Proximity & Collision Alert System</p>
-    </div>
-
-    <div class="connection" id="connection">
-        ● Connecting to backend
-    </div>
+  <div>
+    <h1>Vehicle Collision Monitoring</h1>
+    <p>Edge-AI Vehicular Proximity &amp; Collision Alert System</p>
+  </div>
+  <div class="controls">
+    <button id="connect">Connect ESP32</button>
+    <button id="disconnect" disabled>Disconnect</button>
+    <span class="connection" id="connection">● Not connected</span>
+  </div>
 </header>
 
 <section class="cards">
-
-    <div class="card">
-        <p>Distance</p>
-        <h2 id="distance">-- <span class="unit">cm</span></h2>
-    </div>
-
-    <div class="card">
-        <p>Acceleration</p>
-        <h2 id="acceleration">-- <span class="unit">g</span></h2>
-    </div>
-
-    <div class="card">
-        <p>Risk Level</p>
-        <h2 id="risk">--</h2>
-    </div>
-
-    <div class="card">
-        <p>Buffered Readings</p>
-        <h2 id="events">0</h2>
-    </div>
-
+  <div class="card"><p>Distance</p><h2 id="distance">-- <span class="unit">cm</span></h2></div>
+  <div class="card"><p>Acceleration</p><h2 id="acceleration">-- <span class="unit">g</span></h2></div>
+  <div class="card"><p>Risk Level</p><h2 id="risk">--</h2></div>
+  <div class="card"><p>Live Readings</p><h2 id="events">0</h2></div>
 </section>
 
 <section class="content">
-
-    <div class="panel">
-        <h3>Live Distance Monitoring</h3>
-
-        <svg id="chart" viewBox="0 0 600 190"
-             preserveAspectRatio="none">
-            <text x="300" y="95" fill="#94a3b8"
-                  text-anchor="middle" font-size="15">
-                Waiting for sensor readings...
-            </text>
-        </svg>
+  <div class="panel">
+    <h3>Live Distance Monitoring</h3>
+    <svg id="chart" viewBox="0 0 600 190" preserveAspectRatio="none">
+      <text x="300" y="95" fill="#94a3b8" text-anchor="middle" font-size="15">Connect ESP32 to view live readings</text>
+    </svg>
+  </div>
+  <div class="panel">
+    <h3>Collision Status</h3>
+    <div class="status">
+      <h2 id="status">WAITING</h2>
+      <p id="statusMessage">Connect the ESP32 to begin monitoring</p>
     </div>
-
-    <div class="panel">
-        <h3>Collision Status</h3>
-
-        <div class="status">
-            <h2 id="status">WAITING</h2>
-            <p id="statusMessage">Waiting for telemetry data</p>
-        </div>
-    </div>
-
+    <p class="note">Risk thresholds: SAFE above 100 cm, PROXIMITY WARNING from 30–100 cm, COLLISION ALERT at or below 30 cm.</p>
+  </div>
 </section>
 
-<section class="panel" style="margin-top:22px;">
-
-    <h3>Recent Sensor Readings (SAFE & DANGER)</h3>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Device</th>
-                <th>Distance</th>
-                <th>Acceleration</th>
-                <th>Risk</th>
-                <th>Time</th>
-            </tr>
-        </thead>
-
-        <tbody id="eventTable">
-            <tr>
-                <td colspan="5" class="empty">
-                    Waiting for sensor readings...
-                </td>
-            </tr>
-        </tbody>
-    </table>
-
+<section class="panel" style="margin-top:22px">
+  <h3>Recent Sensor Readings</h3>
+  <table>
+    <thead><tr><th>Device</th><th>Distance</th><th>Acceleration</th><th>Risk</th><th>Time</th></tr></thead>
+    <tbody id="eventTable"><tr><td colspan="5" class="empty">No readings received yet</td></tr></tbody>
+  </table>
 </section>
-
-<footer>
-    Edge-AI Collision Alert System | Real-Time Monitoring
-</footer>
+<footer>Edge-AI Collision Alert System | Direct ESP32 USB Monitoring</footer>
 
 <script>
-
-const API_BASE = "http://localhost:8081";
-
+const connectButton = document.getElementById("connect");
+const disconnectButton = document.getElementById("disconnect");
+const connectionLabel = document.getElementById("connection");
+let port = null;
+let reader = null;
+let keepReading = false;
+let lineBuffer = "";
+let count = 0;
 let distanceHistory = [];
+let previousRisk = "SAFE";
+let rows = [];
 
-async function updateDashboard() {
-
-    try {
-
-        const response = await fetch(
-            API_BASE + "/api/history",
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("API request failed");
-        }
-
-        const history = await response.json();
-
-        const connection = document.getElementById("connection");
-
-        connection.textContent = "● Backend Connected";
-        connection.style.color = "#4ade80";
-
-        if (!Array.isArray(history) || history.length === 0) {
-            document.getElementById("status").textContent = "WAITING";
-            document.getElementById("statusMessage").textContent =
-                "Waiting for sensor readings";
-            return;
-        }
-
-        // Get latest sensor reading
-        const latest = history[history.length - 1];
-
-        const distance = Number(latest.distanceCm);
-        const acceleration = Number(latest.accelG);
-        const risk = latest.riskLevel;
-
-        // Update distance
-        document.getElementById("distance").innerHTML =
-            distance.toFixed(2) +
-            ' <span class="unit">cm</span>';
-
-        // Update acceleration
-        document.getElementById("acceleration").innerHTML =
-            acceleration.toFixed(3) +
-            ' <span class="unit">g</span>';
-
-        // Update risk level
-        const riskElement = document.getElementById("risk");
-
-        riskElement.textContent = risk;
-        riskElement.className =
-            risk === "DANGER" ? "danger" : "safe";
-
-        // Number of readings in circular buffer
-        document.getElementById("events").textContent =
-            history.length;
-
-        // Update collision status
-        const statusElement = document.getElementById("status");
-
-        statusElement.textContent = risk;
-        statusElement.className =
-            risk === "DANGER" ? "danger" : "safe";
-
-        document.getElementById("statusMessage").textContent =
-            risk === "DANGER"
-                ? "Object detected within warning distance!"
-                : "Vehicle surroundings are safe";
-
-        // Update graph with both SAFE and DANGER readings
-        distanceHistory = history
-            .slice(-50)
-            .map(event => Number(event.distanceCm));
-
-        drawChart();
-
-        // Display latest 10 readings, including both risk levels
-        const recentReadings = history
-            .slice(-10)
-            .reverse();
-
-        const table = document.getElementById("eventTable");
-
-        table.innerHTML = recentReadings.map(event => {
-
-            const time = new Date(
-                Number(event.timestampMs)
-            ).toLocaleTimeString();
-
-            const riskClass =
-                event.riskLevel === "DANGER" ? "danger" : "safe";
-
-            return `
-                <tr>
-                    <td>${escapeHTML(event.deviceId)}</td>
-                    <td>${Number(event.distanceCm).toFixed(2)} cm</td>
-                    <td>${Number(event.accelG).toFixed(3)} g</td>
-                    <td class="${riskClass}">
-                        ${escapeHTML(event.riskLevel)}
-                    </td>
-                    <td>${time}</td>
-                </tr>
-            `;
-
-        }).join("");
-
-    } catch (error) {
-
-        const connection = document.getElementById("connection");
-
-        connection.textContent = "● Backend Disconnected";
-        connection.style.color = "#f87171";
-
-        console.error("Dashboard error:", error);
-    }
+function setConnection(text, color) {
+  connectionLabel.textContent = "● " + text;
+  connectionLabel.style.color = color;
 }
-
 function escapeHTML(value) {
-
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
-
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
 }
+function classifyRisk(distance) {
+  if (distance <= 30) return "COLLISION ALERT";
+  if (distance <= 100) return "PROXIMITY WARNING";
+  return "SAFE";
+}
+function riskClass(risk) {
+  if (risk === "COLLISION ALERT") return "danger";
+  if (risk === "PROXIMITY WARNING") return "warning";
+  return "safe";
+}
+function handleLine(line) {
+  const parts = line.trim().split(",");
+  if (parts.length !== 3 || parts[0].trim() !== "ESP32_FRONT_01") return;
 
+  const distance = Number(parts[1]);
+  const acceleration = Number(parts[2]);
+  if (!Number.isFinite(distance) || !Number.isFinite(acceleration) ||
+      distance < 2 || distance > 400) return;
+
+  const risk = classifyRisk(distance);
+  count++;
+  document.getElementById("distance").innerHTML =
+    distance.toFixed(2) + ' <span class="unit">cm</span>';
+  document.getElementById("acceleration").innerHTML =
+    acceleration.toFixed(3) + ' <span class="unit">g</span>';
+  document.getElementById("risk").textContent = risk;
+  document.getElementById("risk").className = riskClass(risk);
+  document.getElementById("events").textContent = count;
+
+  const status = document.getElementById("status");
+  status.textContent = risk;
+  status.className = riskClass(risk);
+  document.getElementById("statusMessage").textContent =
+    risk === "COLLISION ALERT" ? "Object detected at critical distance!" :
+    risk === "PROXIMITY WARNING" ? "Object detected within warning distance." :
+    "Vehicle surroundings are safe.";
+
+  distanceHistory.push(distance);
+  if (distanceHistory.length > 50) distanceHistory.shift();
+  drawChart();
+
+  rows.unshift({
+    device: parts[0].trim(), distance, acceleration, risk,
+    time: new Date().toLocaleTimeString()
+  });
+  if (rows.length > 10) rows.pop();
+  document.getElementById("eventTable").innerHTML = rows.map(r => `
+    <tr>
+      <td>${escapeHTML(r.device)}</td>
+      <td>${r.distance.toFixed(2)} cm</td>
+      <td>${r.acceleration.toFixed(3)} g</td>
+      <td class="${riskClass(r.risk)}">${escapeHTML(r.risk)}</td>
+      <td>${escapeHTML(r.time)}</td>
+    </tr>`).join("");
+}
 function drawChart() {
-
-    const svg = document.getElementById("chart");
-
-    if (distanceHistory.length < 2) return;
-
-    const width = 600;
-    const height = 190;
-    const padding = 20;
-
-    const maxDistance = Math.max(300, ...distanceHistory);
-
-    const points = distanceHistory.map((value, index) => {
-
-        const x = padding +
-            index * (width - 2 * padding) /
-            (distanceHistory.length - 1);
-
-        const y = height - padding -
-            (value / maxDistance) *
-            (height - 2 * padding);
-
-        return `${x},${y}`;
-
-    }).join(" ");
-
-    svg.innerHTML = `
-        <line x1="20" y1="20" x2="20" y2="170"
-              stroke="#475569"/>
-
-        <line x1="20" y1="170" x2="580" y2="170"
-              stroke="#475569"/>
-
-        <polyline points="${points}"
-            fill="none"
-            stroke="#38bdf8"
-            stroke-width="3"
-            stroke-linejoin="round"
-            stroke-linecap="round"/>
-    `;
+  const svg = document.getElementById("chart");
+  if (distanceHistory.length < 2) {
+    svg.innerHTML = '<text x="300" y="95" fill="#94a3b8" text-anchor="middle" font-size="15">Collecting readings...</text>';
+    return;
+  }
+  const width = 600, height = 190, pad = 22;
+  const maxValue = Math.max(100, ...distanceHistory);
+  const points = distanceHistory.map((v, i) => {
+    const x = pad + i * (width - 2 * pad) / (distanceHistory.length - 1);
+    const y = height - pad - (v / maxValue) * (height - 2 * pad);
+    return `${x},${y}`;
+  }).join(" ");
+  svg.innerHTML = `
+    <line x1="22" y1="22" x2="22" y2="168" stroke="#475569"/>
+    <line x1="22" y1="168" x2="578" y2="168" stroke="#475569"/>
+    <polyline points="${points}" fill="none" stroke="#38bdf8" stroke-width="3"
+      stroke-linejoin="round" stroke-linecap="round"/>`;
 }
-
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
+async function readSerial() {
+  const decoder = new TextDecoder();
+  try {
+    while (port && port.readable && keepReading) {
+      reader = port.readable.getReader();
+      try {
+        while (keepReading) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            lineBuffer += decoder.decode(value, {stream:true});
+            const lines = lineBuffer.split(/\r?\n/);
+            lineBuffer = lines.pop() || "";
+            for (const line of lines) handleLine(line);
+          }
+        }
+      } finally {
+        reader.releaseLock();
+        reader = null;
+      }
+    }
+  } catch (error) {
+    if (keepReading) {
+      console.error(error);
+      setConnection("Serial read error", "#f87171");
+    }
+  }
 }
-
-// Initial update and automatic refresh
-updateDashboard();
-setInterval(updateDashboard, 1000);
-
+connectButton.addEventListener("click", async () => {
+  if (!("serial" in navigator)) {
+    alert("Web Serial is not supported in this browser. Please use desktop Google Chrome or Microsoft Edge.");
+    return;
+  }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    keepReading = true;
+    lineBuffer = "";
+    connectButton.disabled = true;
+    disconnectButton.disabled = false;
+    setConnection("ESP32 connected", "#4ade80");
+    document.getElementById("statusMessage").textContent = "Receiving sensor data...";
+    readSerial();
+  } catch (error) {
+    console.error(error);
+    setConnection("Connection failed", "#f87171");
+    if (port) {
+      try { await port.close(); } catch (_) {}
+      port = null;
+    }
+  }
+});
+disconnectButton.addEventListener("click", async () => {
+  keepReading = false;
+  if (reader) {
+    try { await reader.cancel(); } catch (_) {}
+  }
+  if (port) {
+    try { await port.close(); } catch (error) { console.error(error); }
+  }
+  port = null;
+  reader = null;
+  connectButton.disabled = false;
+  disconnectButton.disabled = true;
+  setConnection("Not connected", "#fbbf24");
+  document.getElementById("status").textContent = "DISCONNECTED";
+  document.getElementById("statusMessage").textContent = "Connect ESP32 to resume monitoring";
+});
+if (!("serial" in navigator)) {
+  setConnection("Use desktop Chrome or Edge", "#fbbf24");
+}
 </script>
-
 </body>
 </html>
